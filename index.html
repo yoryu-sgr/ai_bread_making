@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFB6D9" />
+  <title>🍞✨ 빵 만드는 마법소녀</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Segoe UI','Malgun Gothic',sans-serif;
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      min-height:100vh;overflow-x:hidden;touch-action:manipulation;
+    }
+    .game-container{max-width:480px;margin:0 auto;background:#fff;min-height:100vh;position:relative}
+
+    .header{
+      background:linear-gradient(135deg,#FFB6D9,#FF85B8);
+      padding:15px 20px;color:#fff;text-align:center;
+      box-shadow:0 4px 6px rgba(0,0,0,0.1);
+    }
+    .header h1{font-size:22px;margin-bottom:5px;font-weight:900}
+    .stats{display:flex;justify-content:space-around;margin-top:10px;font-size:14px}
+    .stat-item{display:flex;align-items:center;gap:6px}
+
+    .screen{display:none;min-height:calc(100vh - 100px)}
+    .screen.active{display:block}
+
+    .home-screen{padding:40px 20px;text-align:center}
+    .logo{font-size:80px;margin-bottom:20px;animation:bounce 2s infinite}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+    .title{font-size:28px;color:#FF85B8;margin-bottom:10px;font-weight:900}
+    .subtitle{color:#666;margin-bottom:36px;line-height:1.55}
+    .btn{
+      background:linear-gradient(135deg,#FFB6D9,#FF85B8);
+      color:#fff;border:none;padding:15px 40px;font-size:18px;border-radius:50px;
+      cursor:pointer;box-shadow:0 4px 15px rgba(255,133,184,0.4);
+      transition:transform .12s; font-weight:900;margin:10px;
+    }
+    .btn:active{transform:scale(0.95)}
+    .btn-secondary{background:linear-gradient(135deg,#a8edea,#fed6e3);color:#666}
+
+    .customer-screen{padding:20px}
+    .customer-card{
+      background:#fff;border-radius:20px;padding:28px 20px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.1);
+      margin-bottom:20px;text-align:center;
+    }
+    .customer-icon{font-size:100px;margin-bottom:14px;animation:float 3s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    .speech-bubble{
+      background:#FFE5F0;border-radius:20px;padding:18px;margin:16px 0 18px;
+      position:relative;font-size:16px;line-height:1.6;color:#333;white-space:pre-line;
+    }
+    .speech-bubble::before{
+      content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+      width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:10px solid #FFE5F0;
+    }
+
+    .progress-bar{background:#F0F0F0;height:8px;border-radius:10px;margin:18px 0 20px;overflow:hidden}
+    .progress-fill{background:linear-gradient(90deg,#FFB6D9,#FF85B8);height:100%;transition:width .3s}
+
+    .kitchen-screen{padding:20px;position:relative}
+
+    .recipe-card{
+      background:linear-gradient(135deg,#FFF0F7,#FFF9E5);
+      border:3px solid #FFB6D9;border-radius:20px;padding:18px;margin-bottom:12px;
+      box-shadow:0 8px 30px rgba(255,133,184,0.16);
+    }
+    .recipe-title{font-size:14px;color:#666;margin-bottom:10px}
+    .spell-line{
+      background:linear-gradient(135deg,#FFF0F7,#FFF9E5);
+      border:3px solid #FFB6D9;border-radius:18px;
+      padding:16px 14px;text-align:center;
+      font-weight:900;color:#FF4D94;
+      box-shadow:0 8px 20px rgba(255,133,184,0.18);
+      letter-spacing:0.5px;
+      white-space:pre-line;
+    }
+
+    /* Combo */
+    .combo-bar{
+      display:flex;align-items:center;justify-content:space-between;
+      background:#FFF9E5;border:2px solid #FFD700;border-radius:16px;
+      padding:10px 12px;margin-bottom:12px;
+      box-shadow:0 8px 18px rgba(255,215,0,0.18);
+    }
+    .combo-left{display:flex;align-items:center;gap:10px}
+    .combo-badge{
+      background:#fff;border:2px solid #FFD700;border-radius:999px;
+      padding:6px 10px;font-weight:900;color:#FF9800;
+    }
+    .combo-meter{
+      width:140px;height:10px;border-radius:999px;background:#F0F0F0;overflow:hidden;border:1px solid #eee;
+    }
+    .combo-fill{
+      height:100%;width:0%;
+      background:linear-gradient(90deg,#FFD700,#FF85B8);
+      transition:width .25s;
+    }
+    .combo-tip{font-size:12px;color:#666;font-weight:700}
+
+    .magic-circle{
+      width:200px;height:200px;margin:8px auto 8px;
+      border:4px dashed #FFB6D9;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;font-size:80px;
+      background:radial-gradient(circle,#fff 0%,#FFE5F0 100%);
+      position:relative;animation:rotate 4s linear infinite;
+    }
+    @keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    .magic-circle.listening{
+      border-color:#FF4D94;
+      box-shadow:0 0 36px rgba(255,77,148,0.65);
+      animation:rotate 1.2s linear infinite;
+    }
+
+    /* Mic */
+    .mic-container{text-align:center;margin:10px 0 6px}
+    .mic-button{
+      width:120px;height:120px;border-radius:50%;
+      background:linear-gradient(135deg,#FFB6D9,#FF85B8);
+      border:none;font-size:50px;color:#fff;cursor:pointer;
+      box-shadow:0 8px 30px rgba(255,133,184,0.4);
+      transition:transform .12s, filter .12s;
+      user-select:none;
+    }
+    .mic-button:active{transform:scale(0.92)}
+    .mic-button.listening{
+      background:linear-gradient(135deg,#FF85B8,#FF4D94);
+      animation:listening 1s ease-in-out infinite;
+      filter:saturate(1.2);
+    }
+    @keyframes listening{
+      0%,100%{box-shadow:0 8px 30px rgba(255,133,184,0.4)}
+      50%{box-shadow:0 8px 55px rgba(255,77,148,0.9)}
+    }
+    .mic-status{margin-top:10px;font-size:14px;color:#666;min-height:20px}
+
+    /* Fake waveform */
+    .wave-wrap{
+      width:240px;height:52px;margin:12px auto 0;
+      background:#FFF0F7;border:2px solid #FFB6D9;border-radius:14px;
+      display:flex;align-items:flex-end;justify-content:center;gap:6px;
+      padding:10px 12px;opacity:.95;
+    }
+    .bar{
+      width:10px;height:10px;border-radius:8px;
+      background:linear-gradient(180deg,#FFB6D9,#FF4D94);
+      transform-origin:bottom;
+      transition:height .08s;
+    }
+    .hidden{display:none !important}
+
+    /* Cooking Overlay */
+    .cook-overlay{
+      position:absolute;inset:0;
+      display:none;align-items:center;justify-content:center;
+      background:rgba(255,255,255,0.72);
+      backdrop-filter: blur(6px);
+      z-index:50;
+    }
+    .cook-overlay.active{display:flex}
+    .cook-card{
+      width:min(360px, 92%);
+      background:#fff;border-radius:22px;
+      border:3px solid #FFB6D9;
+      box-shadow:0 18px 50px rgba(0,0,0,0.18);
+      padding:18px 16px;text-align:center;
+      position:relative;overflow:hidden;
+    }
+    .cook-title{font-weight:900;color:#FF4D94;margin-bottom:10px}
+    .cook-cauldron{
+      width:160px;height:160px;border-radius:50%;
+      margin:6px auto 10px;
+      background:radial-gradient(circle,#fff 0%,#FFE5F0 45%, #FFD1E6 100%);
+      border:4px dashed #FF85B8;
+      display:flex;align-items:center;justify-content:center;
+      font-size:64px;
+      animation:spin 1.1s linear infinite;
+    }
+    @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+    .cook-progress{
+      height:10px;border-radius:999px;background:#F0F0F0;overflow:hidden;margin:12px 0 6px;border:1px solid #eee;
+    }
+    .cook-fill{
+      height:100%;width:0%;
+      background:linear-gradient(90deg,#FFB6D9,#FF85B8);
+      animation:fill 1.05s ease-out forwards;
+    }
+    @keyframes fill{to{width:100%}}
+    .sparkles{position:absolute;inset:-40px;pointer-events:none;opacity:0.9}
+    .sparkles::before,.sparkles::after{
+      content:"✨ ✨ ✨ ✨ ✨ ✨ ✨";
+      position:absolute;left:-20%;
+      font-size:22px;color:#FF85B8;opacity:0.55;
+      animation:spark 1.1s linear infinite;white-space:nowrap;
+    }
+    .sparkles::after{
+      content:"⭐ 💖 ✨ ⭐ 💖 ✨ ⭐";
+      top:65%;opacity:0.45;animation-duration:1.25s;
+    }
+    @keyframes spark{from{transform:translateX(0)}to{transform:translateX(35%)}}
+
+    /* Result */
+    .result-screen{padding:20px;text-align:center}
+    .result-bread{font-size:120px;margin:18px 0;animation:appear .45s ease-out}
+    @keyframes appear{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+    .result-title{font-size:28px;margin-bottom:10px;font-weight:900}
+    .result-title.success{color:#4CAF50}
+    .result-title.partial{color:#FF9800}
+    .result-title.fail{color:#F44336}
+    .result-message{
+      background:#F5F5F5;border-radius:15px;padding:16px;margin:12px 0;
+      font-size:16px;line-height:1.6;color:#555;white-space:pre-line;
+    }
+    .transcript-box{
+      background:#FFF0F7;border:2px dashed #FFB6D9;border-radius:15px;
+      padding:14px;margin:10px 0;color:#444;white-space:pre-line;
+    }
+    .reward{display:flex;justify-content:center;gap:14px;margin:14px 0;font-size:18px;flex-wrap:wrap}
+    .reward-item{background:#FFF9E5;padding:10px 16px;border-radius:15px;border:2px solid #FFD700}
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="header">
+      <h1>🍞✨ 빵 만드는 마법소녀</h1>
+      <div class="stats">
+        <div class="stat-item"><span>💰</span><span id="coins">0</span></div>
+        <div class="stat-item"><span>⭐</span><span id="stars">0</span></div>
+        <div class="stat-item"><span>🔥</span><span id="combo">0</span></div>
+      </div>
+    </div>
+
+    <div class="screen active" id="homeScreen">
+      <div class="home-screen">
+        <div class="logo">🍞✨</div>
+        <div class="title">빵 만드는 마법소녀</div>
+        <div class="subtitle">
+          <b>음성인식 버전</b> 🤫<br/>
+          버튼 누르면 알아서 굽습니다.
+        </div>
+        <button class="btn" onclick="startGame()">🎮 영업 시작!</button>
+        <button class="btn btn-secondary" onclick="showHelp()">❓ 도움말</button>
+      </div>
+    </div>
+
+    <div class="screen" id="customerScreen">
+      <div class="customer-screen">
+        <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+        <div class="customer-card">
+          <div class="customer-icon" id="customerIcon">🧑</div>
+          <div class="speech-bubble" id="customerSpeech"></div>
+          <button class="btn" onclick="acceptOrder()">📋 주문 받기</button>
+          <button class="btn btn-secondary" onclick="repeatOrder()">🔄 다시 말해줘</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="kitchenScreen">
+      <div class="kitchen-screen">
+        <div class="recipe-card">
+          <div class="recipe-title">🔖 주문서(한 줄 주문)</div>
+          <div class="spell-line" id="spellLine">쿠루쿠빙봉 … 소↗환!</div>
+        </div>
+
+        <div class="combo-bar">
+          <div class="combo-left">
+            <div class="combo-badge">🔥 콤보 <span id="comboBadge">0</span></div>
+            <div class="combo-meter"><div class="combo-fill" id="comboFill"></div></div>
+          </div>
+          <div class="combo-tip" id="comboTip">현재 성공률: 35%</div>
+        </div>
+
+        <div class="magic-circle" id="magicCircle">🔮</div>
+
+        <div class="mic-container">
+          <button class="mic-button" id="micButton"
+            onpointerdown="beginFakeListen()" onpointerup="endFakeListen()" onpointercancel="endFakeListen()"
+          >🎤</button>
+          <div class="mic-status" id="micStatus">🎤 버튼을 누르고 있는 동안 주문을 외워라</div>
+
+          <div class="wave-wrap hidden" id="waveWrap">
+            <div class="bar" id="b0"></div><div class="bar" id="b1"></div><div class="bar" id="b2"></div>
+            <div class="bar" id="b3"></div><div class="bar" id="b4"></div><div class="bar" id="b5"></div>
+            <div class="bar" id="b6"></div><div class="bar" id="b7"></div><div class="bar" id="b8"></div>
+            <div class="bar" id="b9"></div><div class="bar" id="b10"></div><div class="bar" id="b11"></div>
+          </div>
+        </div>
+
+        <div class="cook-overlay" id="cookOverlay">
+          <div class="cook-card">
+            <div class="sparkles"></div>
+            <div class="cook-title" id="cookTitle">오븐이 깨어난다…</div>
+            <div class="cook-cauldron" id="cookIcon">🔥</div>
+            <div class="cook-progress"><div class="cook-fill"></div></div>
+            <div style="color:#666;font-weight:700;font-size:13px;">빵 굽는 중… (마법이 반짝)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="resultScreen">
+      <div class="result-screen">
+        <div class="result-bread" id="resultBread">🍞</div>
+        <div class="result-title" id="resultTitle">성공!</div>
+        <div class="result-message" id="resultMessage"></div>
+
+        <div class="transcript-box">
+          <span id="recognizedText">-</span>
+        </div>
+
+        <div class="reward" id="resultReward"></div>
+
+        <button class="btn" id="nextBtn" onclick="nextCustomer()">➡️ 다음 손님</button>
+        <button class="btn btn-secondary hidden" id="retryButton" onclick="retry()">🔄 다시 만들기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data
+    const BREADS = [
+      { name: '크로와상', emoji: '🥐', keywords: ['크로와상', '크루아상', '크로아상'] },
+      { name: '바게트',   emoji: '🥖', keywords: ['바게트', '바게뜨'] },
+      { name: '식빵',     emoji: '🍞', keywords: ['식빵', '토스트'] },
+      { name: '도넛',     emoji: '🍩', keywords: ['도넛', '도너츠'] },
+      { name: '베이글',   emoji: '🥯', keywords: ['베이글'] },
+      { name: '프레첼',   emoji: '🥨', keywords: ['프레첼', '프레쩰'] },
+      { name: '케이크',   emoji: '🍰', keywords: ['케이크', '케익'] },
+      { name: '머핀',     emoji: '🧁', keywords: ['머핀', '컵케이크'] }
+    ];
+    const ATTRS = [
+      { name: '바삭',     synonyms: ['바삭', '바삭하게', '빠삭', '크리스피', '파삭'] },
+      { name: '달달',     synonyms: ['달달', '달콤', '스윗', '설탕', '꿀'] },
+      { name: '부드러운', synonyms: ['부드럽', '부드러운', '말랑', '폭신', '소프트'] },
+      { name: '뜨끈',     synonyms: ['뜨끈', '따뜻', '따끈', '갓구운', '갓 구운'] },
+      { name: '쫀득',     synonyms: ['쫀득', '쫄깃', '쫀쫀', '탱글'] }
+    ];
+    const CUSTOMER_TEMPLATES = [
+      { icon: '👨', speech: '오늘 아침은 초승달처럼 기분이 휘었어요. 그거로 주세요.', breadIndex: 0 },
+      { icon: '👩', speech: '프랑스 영화 보고 왔는데… 긴 거 하나요. 낭만은 길어야 해요.', breadIndex: 1 },
+      { icon: '🧑', speech: '평범한 게 최고죠. 네모난 친구 하나 부탁해요.', breadIndex: 2 },
+      { icon: '👨‍💼', speech: '회의 전에 달달한… 아니 구멍 뚫린 그 불안한 행복 있잖아요.', breadIndex: 3 },
+      { icon: '👩‍🦰', speech: '동그랗고 구멍 있고… 제 인생처럼. 크림치즈랑 친한 애로요.', breadIndex: 4 },
+      { icon: '🧔', speech: '독일 맥주가 저를 부릅니다. 꼬인 빵이 답이에요.', breadIndex: 5 },
+      { icon: '👨‍🎓', speech: '생일인데 촛불 꽂을 수 있는 달달한… 큰 거요!', breadIndex: 6 },
+      { icon: '👩‍🏫', speech: '작고 귀여운 컵에 든 빵… 제 월급처럼 빨리 사라질 애로요.', breadIndex: 7 }
+    ];
+
+    const MUTATED_BREADS = [
+      { bread: '크로왕상', emoji: '👑', message: '왕관이… 나왔네요? 맛은 권위 있어요.' },
+      { bread: '바개트', emoji: '🐕', message: '이건 빵이 아니라 개… 아니 귀엽긴 한데요?' },
+      { bread: '워프빵', emoji: '💥', message: '너무 빨리 말했더니 빵이 찢어졌어요!' },
+      { bread: '납작빵', emoji: '🥞', message: '빵이 납작해졌어요. 팬케이크로 전직…' },
+      { bread: '투명빵', emoji: '👻', message: '어디 갔죠? 잘 보이지 않아요… (심령 빵)' }
+    ];
+    const NEAR_SUCCESS_POOL = [
+      { bread: '아깝빵', emoji: '😵‍💫', message: '거의 됐는데… 주문 한 글자가 삐끗했어요!' },
+      { bread: '반쯤소환빵', emoji: '🫥', message: '소환 주문이 약했어요… 빵이 반만 왔어요!' },
+      { bread: '속성누락빵', emoji: '🧩', message: '빵은 맞는데… 성격(속성)이 사라졌어요!' }
+    ];
+    const BREAD_ONLY_POOL = [
+      { bread: '주문미완성빵', emoji: '📜', message: '주문서 마지막 줄을 안 읽었어요… “소환!” 어디 갔죠?' },
+      { bread: '심심빵', emoji: '🫓', message: '빵 이름만 외치면… 빵도 심심해져요!' }
+    ];
+
+    // ====== NEW: 빵별 전용 외계어 사전 ======
+    const BREAD_ALIEN = {
+      '크로와상': {
+        head: ["쿠루쿠빙봉","크오아왁","쿠르르와악","크루르르","쿠와아아앙"],
+        mid:  ["크루루루루","크오오아아왁","쿠구구구","크라라라","쿠와앙웅웅"],
+        syll: ["크","로","와","상","오","아","왁","쿠","르"]
+      },
+      '바게트': {
+        head: ["바가가봉","바게게뿡","바개왁","바그르르","바게에엣"],
+        mid:  ["바바밤","게게게게","뜨르르르","바가가가","뿌슝바게"],
+        syll: ["바","게","트","뜨","개","그","아","으"]
+      },
+      '식빵': {
+        head: ["시시빵뽕","식식식식","시빵빵","시이이익","식빵뿅"],
+        mid:  ["빵빵빵","시시시","부우웅","쭈루루","딩동"],
+        syll: ["식","시","빵","부","웅","쭈","루"]
+      },
+      '도넛': {
+        head: ["도도넛뿡","도너엇","도도도둥","도넛또","도오옹"],
+        mid:  ["너너너","또또또","둥둥둥","우우웅","딩딩"],
+        syll: ["도","너","넛","또","둥","우"]
+      },
+      '베이글': {
+        head: ["베베글뿅","베이이이","베글글","베이꺽","베에엥"],
+        mid:  ["이이이","글글글","웅웅","부비부비","쿠르르"],
+        syll: ["베","이","글","엥","웅","부"]
+      },
+      '프레첼': {
+        head: ["프레쩰뿡","프르르","프레에엑","쩰쩰쩰","프레챡"],
+        mid:  ["쩰쩰","르르르","삐지직","꿱꿱","우우우"],
+        syll: ["프","레","쩰","첼","르","엑","꿱"]
+      },
+      '케이크': {
+        head: ["케끼끼","케케케뿡","케익크왁","케에엑","케끼룽"],
+        mid:  ["끼끼끼","케케케","이크크","쿠루루","빙봉"],
+        syll: ["케","이","크","익","끼","엑","쿠"]
+      },
+      '머핀': {
+        head: ["머피삥","머머머","머핀뿅","머피잉","머퓽"],
+        mid:  ["피피피","핀핀핀","웅웅","또로롱","쭈루루"],
+        syll: ["머","피","핀","퓽","잉","웅"]
+      }
+    };
+
+    // 속성도 간단 전용 노이즈(너무 길어지면 속성만 짧게)
+    const ATTR_ALIEN = {
+      '바삭': ["바스사사삭","바사사삭","바샤샤삭","바삭바삭"],
+      '달달': ["달다달다달","달달달달","다라라달","달콤콤"],
+      '부드러운': ["부드르르","부드우우","부드르릉","말랑말랑"],
+      '뜨끈': ["뜨뜨끈","뜨끈뜨끈","따끈따끈","뜨끈…끈"],
+      '쫀득': ["쫀드득","쫀득쫀득","쫀득…득","쫄깃쫄깃"]
+    };
+
+    // ====== State ======
+    let gameState = {
+      coins: 0,
+      stars: 0,
+      combo: 0,
+      currentCustomer: 0,
+      customers: [],
+      currentBread: null,
+      currentAttr: null,
+      lastTranscript: '',
+      retryCount: 0,
+
+      // 일부만 맞춘 척
+      partialMisreadRate: 0.55,
+
+      // 콤보 반영 확률
+      baseRates: { success: 0.35, near: 0.35, breadOnly: 0.20, fail: 0.10 },
+
+      // 길이 난이도(스테이지 진행에 따라 증가)
+      stage: 1,
+
+      // 레어 보너스(정리 뜰 때)
+      rareClearRateBase: 0.18,   // 기본 18%
+      rareCoinBonus: 25,         // 레어 코인 보너스
+      rareStarBonus: 1,          // 레어 별 보너스
+
+      // hold waveform
+      isHolding: false,
+      waveTimer: null,
+      holdStartMs: 0
+    };
+
+    // Utils
+    function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+    function pickRandomAttr(){ return ATTRS[Math.floor(Math.random()*ATTRS.length)]; }
+    function randomFrom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+    function shuffleArray(arr){
+      for(let i=arr.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+      }
+      return arr;
+    }
+    function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+    function chancePick(rates){
+      const total = Object.values(rates).reduce((a,b)=>a+b,0);
+      let r = Math.random() * total;
+      for(const [k,v] of Object.entries(rates)){
+        r -= v;
+        if(r <= 0) return k;
+      }
+      return 'success';
+    }
+
+    // 콤보 반영 확률
+    function getRatesWithCombo(){
+      const c = gameState.combo;
+      const boost = clamp(c * 0.03, 0, 0.18);
+      const rates = { ...gameState.baseRates };
+      rates.success = clamp(rates.success + boost, 0, 0.80);
+
+      let remain = boost;
+      const take = (key, amt) => {
+        const cut = Math.min(rates[key], amt);
+        rates[key] -= cut;
+        return amt - cut;
+      };
+      remain = take('fail', remain);
+      remain = take('breadOnly', remain * 0.6);
+      remain = take('near', remain);
+
+      const sum = Object.values(rates).reduce((a,b)=>a+b,0);
+      Object.keys(rates).forEach(k => rates[k] = rates[k]/sum);
+      return rates;
+    }
+
+    // ====== NEW: 난타 길이(스테이지) 증가 ======
+    // stage: 1~6 (손님 진행에 맞춰 자동 증가)
+    function getStage(){
+      // 손님 번호 기반(1~6)
+      const n = gameState.currentCustomer + 1;
+      return clamp(n, 1, 6);
+    }
+
+    // ====== NEW: 빵별 전용 외계어 주문 생성 ======
+    function mutateFromSyllables(syllArr, minLen, maxLen){
+      const len = minLen + Math.floor(Math.random() * (maxLen - minLen + 1));
+      let out = "";
+      for(let i=0;i<len;i++){
+        out += pick(syllArr);
+        if (Math.random() < 0.22) out += pick(["아","으","오","우"]);
+        if (Math.random() < 0.18) out += pick(["!","", "", "…"]);
+      }
+      return out;
+    }
+
+    function makeAlienSpellForBread(breadName, attrName){
+      const dict = BREAD_ALIEN[breadName] || { head:["쿠루쿠빙봉"], mid:["쿠루루루루"], syll:[breadName[0]] };
+      const attrNoise = (ATTR_ALIEN[attrName] ? pick(ATTR_ALIEN[attrName]) : attrName);
+
+      const stage = getStage();
+
+      // ✅ stage 올라갈수록 midCount / syllableLen 증가
+      const midCount = 2 + Math.floor(stage/2);        // 1~2 -> 2, 3~4 -> 3, 5~6 -> 4
+      const syllMin = 4 + stage;                       // 5~10
+      const syllMax = 6 + stage*2;                     // 8~18
+
+      const head = pick(dict.head);
+      const mids = Array.from({length: midCount}, () => pick(dict.mid)).join(" ");
+
+      // 빵 난타(전용 syll) + 속성 난타
+      const breadGib = mutateFromSyllables(dict.syll, syllMin, syllMax);
+      const attrGib  = mutateFromSyllables([attrNoise[0], ...attrNoise.split('')].filter(Boolean), 4, 6 + stage);
+
+      // 소환 변형
+      const tail = pick(["소↗환!","소오환!","소환!!!","소↗↗환!","소환-완!"]);
+
+      // ✅ 레어: (정리) 붙이기 확률 — stage 올라가면 살짝 증가
+      const rareRate = clamp(gameState.rareClearRateBase + (stage * 0.03), 0.12, 0.45);
+      const isRareClear = Math.random() < rareRate;
+
+      const clear = isRareClear ? `\n(정리) ${breadName} ${attrName} 소환!` : "";
+      return { spell: `${head} ${mids}\n${breadGib} ${attrGib} ${tail}${clear}`.replace(/\s+/g,' ').replace(/\n /g,"\n").trim(), isRareClear };
+    }
+
+    // ====== Init / Screens ======
+    function init(){
+      loadGameState();
+      updateStats();
+      resetResultButtons();
+      updateComboUI();
+    }
+
+    function showScreen(id){
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function startGame(){
+      resetResultButtons();
+      gameState.currentCustomer = 0;
+      gameState.retryCount = 0;
+      gameState.combo = 0;
+      updateComboUI();
+
+      const indices = shuffleArray([...Array(CUSTOMER_TEMPLATES.length).keys()]).slice(0,6);
+      gameState.customers = indices.map(i=>{
+        const base = CUSTOMER_TEMPLATES[i];
+        const attr = pickRandomAttr();
+        return { ...base, attr, speech: `${base.speech}\n(근데 "${attr.name}" 아니면 제 마음도 같이 타요.)` };
+      });
+
+      showScreen('customerScreen');
+      showCustomer();
+    }
+
+    function showCustomer(){
+      const c = gameState.customers[gameState.currentCustomer];
+      document.getElementById('customerIcon').textContent = c.icon;
+      document.getElementById('customerSpeech').textContent = c.speech;
+      updateProgress();
+      updateStats();
+    }
+
+    function acceptOrder(){
+      const c = gameState.customers[gameState.currentCustomer];
+      const bread = BREADS[c.breadIndex];
+
+      gameState.currentBread = bread;
+      gameState.currentAttr = c.attr;
+      gameState.retryCount = 0;
+
+      setRecognizedText('-');
+      setMicStatus('🎤 버튼을 누르고 있는 동안 주문을 외워라');
+      setListeningUI(false);
+
+      // 주문서: 빵별 전용 외계어 + stage 반영
+      const made = makeAlienSpellForBread(bread.keywords[0], c.attr.name);
+      document.getElementById('spellLine').textContent = made.spell;
+
+      showScreen('kitchenScreen');
+      updateComboUI();
+    }
+
+    function repeatOrder(){
+      const bubble = document.getElementById('customerSpeech');
+      bubble.style.transform='scale(1.02)';
+      setTimeout(()=>bubble.style.transform='scale(1)',120);
+    }
+
+    function nextCustomer(){
+      gameState.currentCustomer += 1;
+      if(gameState.currentCustomer >= 6){ endDay(); return; }
+      showScreen('customerScreen');
+      showCustomer();
+    }
+
+    function retry(){
+      gameState.retryCount += 1;
+      setRecognizedText('-');
+      setMicStatus('🎤 버튼을 누르고 있는 동안 주문을 외워라');
+      showScreen('kitchenScreen');
+    }
+
+    function endDay(){
+      showScreen('resultScreen');
+      document.getElementById('resultBread').textContent = '🏁';
+      const titleEl = document.getElementById('resultTitle');
+      titleEl.textContent = '오늘 영업 종료!';
+      titleEl.className = 'result-title success';
+      document.getElementById('resultMessage').textContent =
+        `손님 6명 완료!\n오늘의 누적 매출: 💰 ${gameState.coins}\n오늘의 누적 평점: ⭐ ${gameState.stars}\n\n내일도… 구워줄 거죠? (압박)`;
+      setRecognizedText('-');
+
+      const rewardEl = document.getElementById('resultReward');
+      rewardEl.innerHTML = '';
+      rewardEl.appendChild(makeRewardItem('🎁 보너스 +50'));
+      gameState.coins += 50;
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = '🏠 홈으로';
+      nextBtn.onclick = () => {
+        resetResultButtons();
+        showScreen('homeScreen');
+        updateStats();
+        saveGameState();
+      };
+
+      document.getElementById('retryButton').classList.add('hidden');
+      updateStats(); saveGameState();
+    }
+
+    function resetResultButtons(){
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = '➡️ 다음 손님';
+      nextBtn.onclick = nextCustomer;
+    }
+
+    // ====== Fake voice: hold to wave ======
+    function beginFakeListen(){
+      if(gameState.isHolding) return;
+      gameState.isHolding = true;
+      gameState.holdStartMs = Date.now();
+      setListeningUI(true);
+      setMicStatus('듣는 중…');
+      document.getElementById('waveWrap').classList.remove('hidden');
+      startWave();
+    }
+
+    function endFakeListen(){
+      if(!gameState.isHolding) return;
+      gameState.isHolding = false;
+      stopWave();
+      setListeningUI(false);
+      setMicStatus('인식 중…');
+
+      const heldMs = Date.now() - gameState.holdStartMs;
+      const lengthBonus = clamp((heldMs - 350) / 1200, 0, 0.08);
+
+      const { type, transcript, payload, isRareClear } = makeFakeRecognition(lengthBonus);
+      gameState.lastTranscript = transcript;
+      setRecognizedText(transcript);
+
+      // 레어 여부를 result에서 보상 처리하기 위해 저장
+      gameState._lastRare = !!isRareClear;
+
+      playCookingAnimation(type, payload);
+    }
+
+    function startWave(){
+      const bars = [];
+      for(let i=0;i<12;i++) bars.push(document.getElementById(`b${i}`));
+      if(gameState.waveTimer) clearInterval(gameState.waveTimer);
+      gameState.waveTimer = setInterval(()=>{
+        const c = gameState.combo;
+        const base = 10 + Math.min(8, c*2);
+        bars.forEach((bar, idx)=>{
+          const jitter = Math.floor(Math.random()*28);
+          const height = clamp(base + jitter + (idx%3===0?6:0), 10, 48);
+          bar.style.height = height + 'px';
+        });
+      }, 80);
+    }
+
+    function stopWave(){
+      if(gameState.waveTimer){
+        clearInterval(gameState.waveTimer);
+        gameState.waveTimer = null;
+      }
+      for(let i=0;i<12;i++){
+        document.getElementById(`b${i}`).style.height = '10px';
+      }
+      setTimeout(()=>document.getElementById('waveWrap').classList.add('hidden'), 200);
+    }
+
+    // ====== Fake Recognition (빵별 외계어 + 레어 보너스) ======
+    function makeFakeRecognition(lengthBonus){
+      const bread = gameState.currentBread;
+      const attr = gameState.currentAttr;
+      if(!bread || !attr){
+        return { type:'fail', transcript:'(웅얼웅얼)', payload: randomFrom(MUTATED_BREADS), isRareClear:false };
+      }
+
+      const rates = getRatesWithCombo();
+      const adj = { ...rates };
+      adj.success = clamp(adj.success + lengthBonus, 0, 0.9);
+      adj.near = clamp(adj.near - lengthBonus, 0, 0.9);
+      const sum = Object.values(adj).reduce((a,b)=>a+b,0);
+      Object.keys(adj).forEach(k=>adj[k]=adj[k]/sum);
+
+      const pickType = chancePick(adj);
+      const doMisread = Math.random() < gameState.partialMisreadRate;
+
+      // 성공은 외계어 주문문(빵 전용 사전)
+      if(pickType === 'success'){
+        const made = makeAlienSpellForBread(bread.keywords[0], attr.name);
+        return { type:'success', transcript: made.spell.replaceAll('↗',''), payload: bread, isRareClear: made.isRareClear };
+      }
+
+      // near/breadOnly는 “빵은 맞고 속성 틀린 척” 같은 문장(가끔)
+      if(pickType === 'near'){
+        const wrongAttr = randomFrom(ATTRS.filter(a => a.name !== attr.name));
+        const base = doMisread
+          ? `${bread.keywords[0]} ${wrongAttr.name} 소환!`
+          : `${bread.keywords[0]} ${attr.name}...`;
+        // 여기도 외계어 살짝 섞어서 “인식이 이상한 척”
+        const head = pick(BREAD_ALIEN[bread.keywords[0]].head);
+        const mid = pick(BREAD_ALIEN[bread.keywords[0]].mid);
+        const transcript = `${head} ${mid} ${base}`;
+        return { type:'partial', transcript, payload: randomFrom(NEAR_SUCCESS_POOL), isRareClear:false };
+      }
+
+      if(pickType === 'breadOnly'){
+        const wrongAttr = randomFrom(ATTRS.filter(a => a.name !== attr.name));
+        const base = doMisread
+          ? `${bread.keywords[0]} ${wrongAttr.name}!`
+          : `${bread.keywords[0]}!`;
+        const head = pick(BREAD_ALIEN[bread.keywords[0]].head);
+        const transcript = `${head} ${base}`;
+        return { type:'partial', transcript, payload: randomFrom(BREAD_ONLY_POOL), isRareClear:false };
+      }
+
+      const nonsense = [
+        '케로로 키로로 카로로 쿠로로 소환!!',
+        '간장공장장 공장장은 간장공장장이다!',
+        '마법봉이… 반항합니다…',
+        '빵 말고… 우주를 소환…'
+      ];
+      return { type:'fail', transcript: randomFrom(nonsense), payload: randomFrom(MUTATED_BREADS), isRareClear:false };
+    }
+
+    // ====== Cooking Animation ======
+    function playCookingAnimation(resultType, payload){
+      const overlay = document.getElementById('cookOverlay');
+      const cookTitle = document.getElementById('cookTitle');
+      const cookIcon  = document.getElementById('cookIcon');
+
+      if(resultType === 'success'){
+        cookTitle.textContent = '오븐이 행복하게 웃는다… 굽는 중!';
+        cookIcon.textContent = '🔥';
+      } else if(resultType === 'partial'){
+        cookTitle.textContent = '마법이 살짝 꼬였다… 그래도 굽는 중!';
+        cookIcon.textContent = '🌀';
+      } else {
+        cookTitle.textContent = '오븐이 삐졌다… 이상한 게 나오는 중!';
+        cookIcon.textContent = '💥';
+      }
+
+      const fill = overlay.querySelector('.cook-fill');
+      fill.style.animation = 'none';
+      void fill.offsetWidth;
+      fill.style.animation = '';
+
+      overlay.classList.add('active');
+
+      setTimeout(()=>{
+        overlay.classList.remove('active');
+        showResult(resultType, payload);
+      }, 1100);
+    }
+
+    // ====== Result (레어 보너스 적용) ======
+    function showResult(type, payload){
+      showScreen('resultScreen');
+
+      const c = gameState.customers[gameState.currentCustomer];
+      const bread = gameState.currentBread;
+
+      const breadEl  = document.getElementById('resultBread');
+      const titleEl  = document.getElementById('resultTitle');
+      const msgEl    = document.getElementById('resultMessage');
+      const rewardEl = document.getElementById('resultReward');
+      const retryBtn = document.getElementById('retryButton');
+
+      rewardEl.innerHTML = '';
+      retryBtn.classList.add('hidden');
+
+      // 레어 플래그(이번 판 성공에서만 true 가능)
+      const isRare = !!gameState._lastRare;
+
+      if(type === 'success'){
+        gameState.combo += 1;
+
+        breadEl.textContent = bread.emoji;
+        titleEl.textContent = '✨ 대성공!';
+        titleEl.className = 'result-title success';
+
+        const comboBonus = Math.min(20, gameState.combo * 2);
+        let coinGain = 30 + comboBonus;
+        let starGain = 2 + (gameState.combo >= 3 ? 1 : 0);
+
+        // ✅ 레어 보너스: (정리) 뜨면 추가 보상
+        if (isRare) {
+          coinGain += gameState.rareCoinBonus;
+          starGain += gameState.rareStarBonus;
+          rewardEl.appendChild(makeRewardItem(`🎯 레어 보너스 +${gameState.rareCoinBonus}`));
+          rewardEl.appendChild(makeRewardItem(`⭐ 레어 보너스 +${gameState.rareStarBonus}`));
+        }
+
+        gameState.coins += coinGain;
+        gameState.stars += starGain;
+
+        msgEl.textContent =
+          `주문 완벽!\n` +
+          `손님: “${c.attr.name}… 그리고 소환까지! 당신… 진짜 마법소녀군요.”\n\n` +
+          `완성 빵: ${bread.name}\n` +
+          `🔥 콤보: ${gameState.combo}` +
+          (isRare ? `\n🎯 레어: (정리) 발동!` : "");
+
+        rewardEl.appendChild(makeRewardItem(`💰 +${coinGain}`));
+        rewardEl.appendChild(makeRewardItem(`⭐ +${starGain}`));
+      }
+
+      if(type === 'partial'){
+        gameState.combo = 0;
+        breadEl.textContent = payload.emoji || '😅';
+        titleEl.textContent = '😅 반쯤 성공(웃김)';
+        titleEl.className = 'result-title partial';
+
+        const coinGain = 15, starGain = 1;
+        gameState.coins += coinGain; gameState.stars += starGain;
+
+        msgEl.textContent = `${payload.message}\n\n손님: “이상하게… 계속 생각나요.”`;
+
+        rewardEl.appendChild(makeRewardItem(`💰 +${coinGain}`));
+        rewardEl.appendChild(makeRewardItem(`⭐ +${starGain}`));
+        if(gameState.retryCount < 1) retryBtn.classList.remove('hidden');
+      }
+
+      if(type === 'fail'){
+        gameState.combo = 0;
+        breadEl.textContent = payload.emoji || '💥';
+        titleEl.textContent = '💥 대실패!';
+        titleEl.className = 'result-title fail';
+
+        const coinGain = 5;
+        gameState.coins += coinGain;
+
+        msgEl.textContent =
+          `${payload.message}\n\n손님: “이건 빵이 아니라… 사건인데요?”\n` +
+          `힌트: ${bread.keywords[0]} + ${c.attr.name} + 소환!`;
+
+        rewardEl.appendChild(makeRewardItem(`💰 +${coinGain}`));
+        if(gameState.retryCount < 2) retryBtn.classList.remove('hidden');
+      }
+
+      // 레어 플래그 초기화
+      gameState._lastRare = false;
+
+      updateStats();
+      updateComboUI();
+      saveGameState();
+    }
+
+    // ====== Combo UI ======
+    function updateComboUI(){
+      document.getElementById('combo').textContent = gameState.combo;
+      document.getElementById('comboBadge').textContent = gameState.combo;
+
+      const fill = document.getElementById('comboFill');
+      const pct = clamp((gameState.combo / 6) * 100, 0, 100);
+      fill.style.width = pct + '%';
+
+      const tip = document.getElementById('comboTip');
+      const rates = getRatesWithCombo();
+      tip.textContent = `현재 성공률: ${(rates.success*100).toFixed(0)}%`;
+    }
+
+    // UI helpers
+    function setMicStatus(text){ document.getElementById('micStatus').textContent = text; }
+    function setRecognizedText(text){
+      document.getElementById('recognizedText').textContent = (text && text.trim()) ? text : '(인식 결과 없음)';
+    }
+    function setListeningUI(on){
+      const mic = document.getElementById('micButton');
+      const circle = document.getElementById('magicCircle');
+      if(on){ mic.classList.add('listening'); circle.classList.add('listening'); }
+      else { mic.classList.remove('listening'); circle.classList.remove('listening'); }
+    }
+    function makeRewardItem(text){
+      const el = document.createElement('div');
+      el.className = 'reward-item';
+      el.textContent = text;
+      return el;
+    }
+    function updateProgress(){
+      const pct = Math.min(100, (gameState.currentCustomer / 6) * 100);
+      document.getElementById('progressBar').style.width = pct + '%';
+    }
+    function updateStats(){
+      document.getElementById('coins').textContent = gameState.coins;
+      document.getElementById('stars').textContent = gameState.stars;
+      document.getElementById('customerCount').textContent = Math.min(gameState.currentCustomer, 6);
+      document.getElementById('combo').textContent = gameState.combo;
+    }
+
+    // Storage
+    function saveGameState(){
+      try{
+        localStorage.setItem('breadMagicGirlState', JSON.stringify({
+          coins: gameState.coins, stars: gameState.stars
+        }));
+      }catch(_){}
+    }
+    function loadGameState(){
+      try{
+        const raw = localStorage.getItem('breadMagicGirlState');
+        if(!raw) return;
+        const saved = JSON.parse(raw);
+        gameState.coins = Number.isFinite(saved.coins) ? saved.coins : 0;
+        gameState.stars = Number.isFinite(saved.stars) ? saved.stars : 0;
+      }catch(_){}
+    }
+
+    function showHelp(){
+      alert(
+`🍞✨ 도움말
+
+- 🎤 버튼을 누르고 있는 동안 주문을 외워라
+- 손을 떼면 결과가 나옵니다
+
+추가 규칙
+1) 빵마다 외계어 사전이 달라요
+2) 손님이 뒤로 갈수록 난타가 길어져요(난이도↑)
+3) 가끔 (정리) 가 뜨면 레어 보너스!`
+      );
+    }
+
+    init();
+  </script>
+</body>
+</html>
